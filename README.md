@@ -12,6 +12,7 @@ The notebook and files used in the YouTube video by **AI is in Wonderland**: run
 | `workflows/h3_i2v_lipsync_1536x864.json` | first frame + voice (lip-sync), 1536x864, 4 steps |
 | `h3_job_patch.py` | turns a cut folder (start.png, voice.wav, prompt.txt) into a workflow |
 | `sample/c01/` | one sample cut (an original character made for this sample) |
+| `auto_cell_json.py` | the all-in-one cell where each cut chooses its mode in `cut.json` (frame + voice, frame only, text only, reference images) |
 | `auto_cell.py` | the all-in-one cell: paste it into one Colab cell and press ▶ once. It sets up, makes every cut, saves each video to Drive and stops the runtime by itself. |
 
 ## Use
@@ -28,6 +29,21 @@ Once you know the steps above, you can do everything with one cell:
 3. Paste `auto_cell.py` into one cell, change `SET = 'sample'` to your set's folder name, press ▶ and allow Google Drive.
 4. It installs ComfyUI and PyTorch, downloads the 4 models, makes every cut one by one and saves each to `MyDrive/AI_Colab/H3/output/<date_time>_auto/`. Progress is written to `_STATUS.txt` there.
 5. When everything is done (or after `MAX_MIN` = 90 minutes, or on an error) it **stops the runtime by itself**. If it stopped half-way, run it again: finished cuts are skipped.
+
+## All-in-one cell, any mode (`auto_cell_json.py`)
+`auto_cell.py` makes only one kind of cut: first frame + voice (lip-sync). `auto_cell_json.py` lets each cut choose how it is made.
+Put the files of a cut in its folder and write **`cut.json`** next to them. The prompt is always `prompt.txt`.
+
+| how | cut.json |
+|---|---|
+| first frame + voice (lip-sync) | `{"mode": "frame", "images": ["start.png"], "audio": "voice.wav"}` |
+| first frame only (H3 makes the sound) | `{"mode": "frame", "images": ["start.png"], "audio": null, "seconds": 6}` |
+| text only (H3 makes the sound) | `{"mode": "text", "audio": null, "seconds": 6}` |
+| reference images (up to 4) + voice | `{"mode": "ref", "images": ["a.png", "b.png"], "audio": "voice.wav"}` |
+| reference images, no voice | `{"mode": "ref", "images": ["a.png"], "audio": null, "seconds": 8}` |
+
+Other keys: `"seconds"` (length; with a voice it is the voice length + 0.6 s when not given), `"steps"` (4 or 8), `"seed"`, `"last_frame"` (frame mode: also fix the last frame), `"prompt"` (another prompt file name). The voice must be a WAV.
+Use it like `auto_cell.py`: paste it into one cell, set `SET`, press ▶, allow Google Drive. It writes the mode of every cut to `_STATUS.txt` first.
 
 ## Licence notes (please read before use)
 This repository does **not** contain the model weights. The notebook downloads them from Hugging Face, and they stay under their own licences. This is not legal advice: read the licence texts yourself.
